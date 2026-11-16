@@ -29,10 +29,7 @@ multi-output forest, however, decides **all labels through the same splits**. Tw
 can rest on the same feature through *opposite* conditions, or on the same condition
 for *opposite* purposes, and per-label rankings cannot tell these cases apart.
 
-ms-DPG extends [Decision Predicate Graphs](https://github.com/Meta-Group/DPG) with
-**one sink per label**. Every executed root-to-leaf trace sends its decision mass to
-each label separately, so the shared structure of the model can be read from a single
-graph.
+ms-DPG extends [Decision Predicate Graphs](https://github.com/Meta-Group/DPG) with **one sink per label**. Every executed root-to-leaf trace sends its decision mass to each label separately, so the shared structure of the model can be read from a single graph.
 
 | You want to know… | ms-DPG gives you |
 |---|---|
