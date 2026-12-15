@@ -7,6 +7,7 @@
 **See which decision conditions a multi-label random forest reuses across its labels,<br>and whether it uses them to predict labels together or to choose between them.**
 
 [![CI](https://github.com/sbarbonjr/ms-dpg/actions/workflows/ci.yml/badge.svg)](https://github.com/sbarbonjr/ms-dpg/actions)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.20996-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2611.20996)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](#installation)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-%E2%89%A51.3-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
@@ -213,7 +214,7 @@ pytest -q                 # unit, property and parity tests
 
 ## Citation
 
-If you use ms-DPG, please cite:
+If you use ms-DPG, please cite [the paper](https://arxiv.org/abs/2611.20996):
 
 ```bibtex
 @misc{barbonjunior2026msdpg,
@@ -221,7 +222,10 @@ If you use ms-DPG, please cite:
   author = {Barbon Junior, Sylvio and Oliveira, Hiago F. F. and Gon{\c{c}}alves, Rafael Figueira
             and Lopes, Jessica Fernandes and Cerri, Ricardo},
   year   = {2026},
-  note   = {Preprint}
+  eprint = {2611.20996},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url    = {https://arxiv.org/abs/2611.20996}
 }
 ```
 
