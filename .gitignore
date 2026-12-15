@@ -8,3 +8,10 @@ dist/
 
 .coverage
 htmlcov/
+
+# Output of "make tables" and "make figures" in paper/
+paper/generated/figures/
+paper/generated/tables/
+paper/experiments/fonts/*.ttf
+paper/results/**/raw/*.pkl
+paper/results/robustness/raw/

@@ -1,0 +1,55 @@
+{
+  "title": "Explaining How Multi-Output Tree Ensembles Share Rules Across Labels with Decision Predicate Graphs",
+  "created_at": "2026-09-28T00:00:00+02:00",
+  "claim": "DPG shows which rules a multi-output forest shares across labels, and this rule sharing is neither label co-occurrence nor feature-importance overlap.",
+  "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "split": {"train": 0.6, "validation": 0.2, "test": 0.2, "real": "iterative stratification", "synthetic": "random split"},
+  "models": {
+    "native": {"estimator": "RandomForestClassifier", "n_estimators": 200, "parameters": "scikit-learn defaults except random_state=seed"},
+    "binary_relevance": {
+      "estimator": "MultiOutputClassifier(RandomForestClassifier)",
+      "n_estimators": 200,
+      "selection": "minimise absolute validation macro-F1 gap to native",
+      "grid": {"max_depth": [null, 8, 12, 16], "min_samples_leaf": [1, 2, 5], "max_features": ["sqrt", 0.5]},
+      "test_macro_f1_gap_target": 0.015
+    }
+  },
+  "matching": {
+    "modes": ["round6", "q16", "q32"],
+    "round6": "round(threshold, 6)",
+    "quantiles": "per-feature training-X quantile edges; searchsorted(edges_j, threshold)",
+    "later_tasks_default": "q32",
+    "fallback": "if only round6 passes T2, record a deviation and use round6"
+  },
+  "gain": {
+    "criterion": "per-label Gini gain using weighted_n_node_samples and tree_.value class fractions",
+    "directional_attribution": "assign full gain to child with higher positive-class fraction; split equally on equality"
+  },
+  "activity": {"top_positive_gain_percent": 25, "minimum_fraction_of_label_maximum_gain": 0.05},
+  "fractional_sinks": "m_p(label)=weighted_n_node_samples[leaf]*value[leaf,label,positive_class_index]",
+  "metrics": {
+    "primary": "TC",
+    "containment_parent_support_threshold": 0.01,
+    "baselines": ["absolute and signed label phi co-occurrence", "per-label MDI cosine overlap", "per-label mean-absolute-SHAP cosine overlap"]
+  },
+  "data": {
+    "real": {"datasets": ["emotions", "scene", "yeast"], "source": ["OpenML by name", "scikit-multilearn undivided fallback"], "labels": {"emotions": "all 6", "scene": "all 6", "yeast": "8 most frequent of 14"}},
+    "synthetic_common": {"n": 1500, "n_features": 50, "feature_distribution": "iid Normal(0,1), unless stated", "n_labels": 4, "label_noise_flip_probability": 0.05, "controls": {"y2": "1[x10>0]", "y3": "1[x11>0.3]"}},
+    "generators": {
+      "G1": {"y0": "1[x0>0] AND 1[x1>0]", "y1": "1[x0>0] AND 1[x2>0]", "truth_01": "positive rule sharing"},
+      "G2": {"y0": "1[x1>0]", "y1": "1[x3>0]", "feature_dependence": "x3=0.9*x1+sqrt(0.19)*e; e~Normal(0,1)", "truth_01": "negative"},
+      "G3": {"y0": "1[x4>0]", "y1": "1[x5>0]", "truth_01": "negative"},
+      "G4": {"y0": "1[x6>0] parent", "y1": "y0 AND 1[x7>0] child; after noise enforce y1<=y0", "truth_01": "positive"},
+      "G5": {"y0": "1[x8>0.5]", "y1": "1[x8<-0.5]", "truth_01": "negative"}
+    }
+  },
+  "tasks": {
+    "T1": {"tests": ["fractions trap", "duplicate-label invariance", "single-label reduction against dpg==0.3.4"], "tolerance": 1e-12, "single_label_tolerance": 1e-9, "stop_on_failure": true},
+    "T2": {"bootstrap_resamples": 10000, "pass": "For q16 and q32, G1 planted-pair and each real-dataset median TC excess >0 with 95% bootstrap CI lower bound >0", "stop_on_failure": true},
+    "T3": {"bootstrap_resamples": 10000, "pass": "TC correct on G2 and G5; pooled AUC difference from every baseline has CI lower bound >0", "early_stop": "TC not high on G1 planted pair", "g2_diagnostic": "report label-1 split gain on x1 versus x3 if relevant"},
+    "T4": {"test": "one-sided Wilcoxon excess>0 across 10 seeds with Holm correction over three datasets", "case_seed": 0, "top_k": 10, "expected_macro_f1_gap": 0.015},
+    "A1": {"top_positive_gain_percent": [10, 25, 50], "minimum_fraction_of_label_maximum_gain": [0.01, 0.05, 0.1], "expected_kendall_tau": 0.7}
+  },
+  "prohibited": ["leakage pipelines", "local-intervention pipelines", "post-result tuning"],
+  "outputs": ["results/t2_matching.csv", "results/t2_summary.csv", "results/t3_scores.csv", "results/t3_auc.csv", "results/t3_correctness.csv", "results/t3_containment.csv", "results/t4_real.csv", "results/t4_wilcoxon.csv", "results/t4_concentration.csv", "figures/t4_case_study.svg", "figures/t4_case_study.pdf", "results/a1_cutoffs.csv", "REPORT.md"]
+}

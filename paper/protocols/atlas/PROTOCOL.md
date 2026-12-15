@@ -1,7 +1,7 @@
 # Explanation atlas of the nine benchmarks: protocol
 
 Written before the analysis was run. The checksum of this file is in `PROTOCOL.sha256`.
-Outputs are in `results/atlas/` and `XAICONF2027_MS-DPG/figures/atlas/`. Existing
+Outputs are in `results/atlas/` and `figures/atlas/`. Existing
 scripts and result files are not modified.
 
 ## Purpose

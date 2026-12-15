@@ -84,3 +84,14 @@ def containment(
 def jaccard(left: set, right: set) -> float:
     """Return unweighted Jaccard overlap, using 0 for two empty sets."""
     return len(left & right) / len(left | right) if left or right else 0.0
+
+
+def set_containment(source: set, target: set) -> float:
+    """Return the share of the target's active predicates also active for the source."""
+    return len(source & target) / len(target) if target else 0.0
+
+
+def gain_overlap(source: set, target: set, target_gains: dict) -> float:
+    """Return the share of the target's active gain on predicates of the source."""
+    total = sum(target_gains[key] for key in target)
+    return sum(target_gains[key] for key in source & target) / total if total else 0.0

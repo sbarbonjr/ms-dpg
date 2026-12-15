@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "ms-DPG: Multi-sink Decision Predicate Graphs"
 message: "If you use this software, please cite the accompanying paper."
 type: software
-version: 0.1.0
+version: 0.2.0
 year: 2026
 authors:
   - family-names: Barbon Junior

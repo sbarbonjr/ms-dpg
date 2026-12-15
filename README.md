@@ -132,10 +132,23 @@ of its shared mass on **separating** predicates: the absence of words such as
 <img src="docs/figures/separating_enron.png" width="90%" alt="Separating shared predicates on enron">
 </div>
 
+### What SPF does not tell you
+
 > [!NOTE]
-> SPF describes the **fitted model**, not the data. It is not a measure of statistical
-> label dependence, and it can be high even when the labels carry little signal. All
-> masses are computed on the in-bag training sample.
+> SPF describes the **fitted model**, not the data, and measures **coverage**: how much
+> of a label's output passes through at least one shared condition.
+
+| Question | Use |
+|---|---|
+| How much of B's output passes through conditions shared with A? | `exp.spf` |
+| How much of each decision path is shared? | `exp.spi` (Shared Predicate Intensity) |
+| How much does B depend on the conditions that matter for A? | `exp.gain_overlap`; it follows this dependence better than SPF on our nine benchmarks |
+| Does the structure hold on unseen inputs? | `exp.spf_on(X_test)` |
+
+- **High SPF is not evidence of shared information.** Forests fitted to permuted labels
+  can also share much, so compare models fitted to the same labels or pairs within one
+  model, not absolute values.
+- **SPF is 0 for two labels separated by the same split**, although both depend on it.
 
 ---
 
@@ -150,7 +163,8 @@ cmp.median_excess          # > 0: the native forest shares more decision structu
 
 Across nine multi-label benchmarks, native forests share more decision structure than
 Binary Relevance on eight, including five of the six on which the two are at
-predictive parity.
+predictive parity. On four of the nine, forests fitted to permuted labels differ by a
+similar amount, so there the architecture alone can explain the difference.
 
 <div align="center">
 <img src="docs/figures/native_vs_br.png" width="80%" alt="Macro-F1 gap and SPF of native and BR forests on nine benchmarks">
@@ -162,8 +176,8 @@ predictive parity.
 
 | Object | Main members |
 |---|---|
-| `MSDPG(matching="quantile", bins=32, top_percent=25, minimum_fraction=0.05)` | `.fit(forest, X_train)`, `.explain()` |
-| `Explanation` | `.spf`, `.top_pairs(k)`, `.active_predicates(label)`, `.pair(a, b)`, `.plot_spf()` |
+| `MSDPG(matching="quantile", bins=32, top_percent=25, minimum_fraction=0.05)` | `.fit(forest, X_train)`, `.explain()`, `.spf_matrix(X=None)`, `.spi_matrix(X=None)`, `.overlap_matrix(kind)` |
+| `Explanation` | `.spf`, `.spi`, `.gain_overlap`, `.spf_on(X)`, `.top_pairs(k)`, `.active_predicates(label)`, `.pair(a, b)`, `.plot_spf()` |
 | `PairExplanation` | `.spf`, `.shared`, `.separating_share`, `.plot_lifts()`, `.contracted(n_nodes=14)` |
 | `ContractedView` | `.predicates`, `.coverage`, `.omitted_by_class`, `.to_graphviz(path)` |
 | `msdpg.compare` | `compare_architectures(native, br, X_train)` |
@@ -176,14 +190,14 @@ contracted views are defined for native forests only).
 
 ## Reproducing the paper
 
-The [`paper/`](paper/) folder is separate from the library. It contains a pinned
-environment, the protocols of every analysis, and one `make` target per table and
-figure.
+The [`paper/`](paper/) folder is separate from the library. It contains the protocols,
+the scripts and the stored results of the analyses, and rebuilds the tables and figures
+from them. See [`paper/README.md`](paper/README.md).
 
 ```bash
 cd paper
 conda env create -f environment.yml && conda activate msdpg-paper
-make check
+make check tables figures
 ```
 
 ---

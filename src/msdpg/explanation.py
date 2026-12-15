@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 import pandas as pd
@@ -26,6 +27,24 @@ class Explanation:
         )
         labels = self.explainer.label_names_
         self.spf = pd.DataFrame(matrix, index=labels, columns=labels)
+
+    def _frame(self, matrix: np.ndarray) -> pd.DataFrame:
+        labels = self.explainer.label_names_
+        return pd.DataFrame(matrix, index=labels, columns=labels)
+
+    def spf_on(self, X) -> pd.DataFrame:
+        """SPF matrix on the mass of the inputs ``X`` instead of the in-bag mass."""
+        return self._frame(self.explainer.spf_matrix(X))
+
+    @cached_property
+    def spi(self) -> pd.DataFrame:
+        """Shared Predicate Intensity: how much of each trace is shared."""
+        return self._frame(self.explainer.spi_matrix())
+
+    @cached_property
+    def gain_overlap(self) -> pd.DataFrame:
+        """Directional overlap of the active predicates, weighted by gain."""
+        return self._frame(self.explainer.overlap_matrix("gain"))
 
     def _label(self, label: int | str) -> int:
         if isinstance(label, str):

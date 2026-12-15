@@ -1,0 +1,2 @@
+dataset,seed,L,d,max_possible_predicates_d*32*2,K,N_nodes,R_leaves,R_traces,S_total_trace_length,mean_depth,max_depth,P_predicate_nodes,E_transitions,sink_edges,labelsets
+emotions,0,6,72,4608,200,49516,24858,24858,203341,8.180102984954543,19,4516,48774,26586,26
